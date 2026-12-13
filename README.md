@@ -3,6 +3,8 @@
 
 **Live:** https://yannirebecca0.pythonanywhere.com
 
+![PhaseFit dashboard](screenshot.png)
+
 A cycle-aware training dashboard. Log workouts, periods and 10-second daily check-ins, and see how training load lines up with your cycle phase, energy and symptoms on an interactive body scan.
 
 ## Run it
