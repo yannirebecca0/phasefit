@@ -1,0 +1,174 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhaseFit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23d9718c'%3E%3Cellipse cx='16' cy='8' rx='5' ry='7'/%3E%3Cellipse cx='16' cy='24' rx='5' ry='7'/%3E%3Cellipse cx='8' cy='16' rx='7' ry='5'/%3E%3Cellipse cx='24' cy='16' rx='7' ry='5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23e8a27c'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efe7e1;--frame:#f8f3ef;--card:#fff;--card2:#f6efea;--line:rgba(70,40,50,.09);--rose:#d9718c;--lil:#9c86c9;--peach:#e8a27c;--mint:#7fae9a;--txt:#2b1d24;--dim:#8a7a80;--plum:#2a1f2d}
+*{box-sizing:border-box;margin:0}body{background:linear-gradient(160deg,#f3e9e4,#e6dce6);color:var(--txt);font:14px "Plus Jakarta Sans",sans-serif;min-height:100vh;padding:28px;-webkit-font-smoothing:antialiased}
+h2,h3,.name,.m b,.score h2{font-family:Fraunces,serif;font-weight:500;letter-spacing:-.01em}
+.app{max-width:1400px;margin:auto;background:var(--frame);border-radius:32px;padding:14px;display:grid;grid-template-columns:320px 1fr 380px;gap:14px;box-shadow:0 30px 70px rgba(80,40,60,.12)}
+@media(max-width:1150px){.app{grid-template-columns:1fr}body{padding:12px}}
+.col{background:var(--card);border-radius:24px;padding:22px}
+h3{font-size:20px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.dim{color:var(--dim)}
+button{font:500 13px "Plus Jakarta Sans",sans-serif;color:var(--txt);background:var(--card2);border:1px solid transparent;border-radius:999px;padding:8px 15px;cursor:pointer;transition:.2s}
+button:hover{border-color:var(--rose)}button.on{background:var(--txt);color:#fff}
+.ic{width:38px;height:38px;padding:0;display:grid;place-items:center;font-size:15px}
+.av{width:104px;height:104px;border-radius:50%;margin:4px auto 12px;display:grid;place-items:center;font:500 40px Fraunces,serif;color:#fff;background:linear-gradient(135deg,var(--rose),var(--peach));box-shadow:0 0 0 6px var(--card2)}
+.name{text-align:center;font-size:26px}.sub{text-align:center;margin:4px 0 18px;font-size:13px}
+.qa{display:flex;justify-content:space-around;margin-bottom:20px;text-align:center;font-size:12px;color:var(--dim)}.qa button{margin:0 auto 6px;color:var(--rose)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:22px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.row .ic{flex:none;color:var(--rose)}.row div{flex:1}.row small{display:block;color:var(--dim);font-size:12px}
+.mid{background:radial-gradient(ellipse at 50% 42%,#4a3048,var(--plum) 70%);border-radius:24px;position:relative;min-height:680px;overflow:hidden;display:flex;flex-direction:column;color:#f6ecef}
+.mid button{background:rgba(255,255,255,.08);color:#f6ecef}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;z-index:2}.top .dim{color:#bfaab5}
+.stage{position:relative;flex:1;max-width:560px;width:100%;margin:auto;aspect-ratio:400/560}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{fill:url(#skin);stroke:#f0c4d0;stroke-width:1;filter:url(#glow)}
+.node{fill:#fff;cursor:pointer}.halo{fill:none;stroke:#fff;opacity:.5;animation:p 2.4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes p{0%{transform:scale(.6);opacity:.8}100%{transform:scale(2.4);opacity:0}}
+.scan{animation:s 6s linear infinite}@keyframes s{from{transform:translateY(20px)}to{transform:translateY(540px)}}
+.co{position:absolute;width:27%;background:rgba(255,255,255,.07);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:9px 11px;display:flex;gap:9px;align-items:center;cursor:pointer;transition:.2s}
+.co:hover,.co.sel{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+.co i{font-style:normal;font-size:15px;width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;flex:none}
+.co b{display:block;font-weight:600;font-size:13px}.co span{font-size:11px;color:#cbb9c4}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+.dock{display:flex;justify-content:center;gap:10px;padding:16px;z-index:2}.dock .plus{width:50px;height:50px;font-size:24px;background:#fff;color:var(--plum)}
+#detail{margin:0 22px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.07);font-size:13px;min-height:46px;color:#d9c8d0}
+.tabs{display:flex;background:var(--card2);border-radius:999px;padding:4px;margin-bottom:18px}.tabs button{flex:1;border:0;background:none;padding:8px 4px}.tabs button.on{background:#fff;color:var(--txt);box-shadow:0 2px 8px rgba(80,40,60,.1)}
+.box{background:var(--card2);border-radius:18px;padding:16px;margin-bottom:12px}
+.score{display:flex;gap:16px;align-items:center}.score h2{font-size:28px;color:var(--rose)}
+.m{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.m .box{margin:0;padding:13px}.m b{font-size:24px;display:block;margin:4px 0}
+.pill{font-size:11px;padding:3px 10px;border-radius:999px;background:#fff;color:var(--dim)}
+.cat{display:flex;align-items:center;gap:12px;margin:12px 0}.cat div{flex:1}.bar{height:6px;background:rgba(70,40,50,.07);border-radius:9px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+.pane{display:none}.pane.on{display:block}
+label{display:block;margin:12px 0 4px;color:var(--dim);font-size:13px}input[type=range]{width:100%;accent-color:var(--rose)}
+input[type=date],input[type=number],input:not([type]),select{background:#fff;border:1px solid var(--line);color:var(--txt);padding:9px;border-radius:10px;width:100%;font:inherit}
+.act{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+ul{padding-left:18px}li{margin:7px 0;line-height:1.5}
+#welcome{position:absolute;inset:0;background:rgba(42,31,45,.8);backdrop-filter:blur(8px);display:none;place-items:center;text-align:center;z-index:5}
+#welcome button.on{background:#fff;color:var(--plum)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--txt);color:#fff;padding:10px 22px;border-radius:999px;font-weight:500;opacity:0;transition:.3s;pointer-events:none}
+</style></head><body>
+<div class="app">
+<!-- LEFT -->
+<section class="col"><h3>My Profile <button class="ic" onclick="editP()" title="Edit">✎</button></h3>
+<div class="av" id="av">✿</div><div class="name" id="pname">Goddess</div><div class="sub dim" id="psub"></div>
+<div class="qa"><div><button class="ic" onclick="tab('log')">♡</button>Check-in</div><div><button class="ic" onclick="tab('log')">◐</button>Period</div><div><button class="ic" onclick="tab('log')">+</button>Workout</div><div><button class="ic" onclick="tab('ins')">✦</button>Insights</div></div>
+<div class="chips" id="goals"></div>
+<h3>Personal Info</h3>
+<div class="row"><button class="ic">◉</button><div><small>Name</small><span id="iName"></span></div><button class="ic" onclick="editP('name')">✎</button></div>
+<div class="row"><button class="ic">◷</button><div><small>Birthday</small><span id="iDob"></span></div><button class="ic" onclick="editP('dob')">✎</button></div>
+<div class="row"><button class="ic">◐</button><div><small>Cycle</small><span id="iCyc"></span></div><button class="ic" onclick="tab('set')">✎</button></div>
+<div class="row"><button class="ic">♡</button><div><small>Max heart rate</small><span id="iHr"></span></div><button class="ic" onclick="tab('set')">✎</button></div>
+<div class="row"><button class="ic">⌁</button><div><small>Data source</small><span id="iSrc"></span></div></div>
+</section>
+<!-- CENTER -->
+<section class="mid">
+<div class="top"><button>◎ Full Body Scan</button><span class="dim" id="clock"></span></div>
+<div class="stage">
+<svg viewBox="0 0 400 560"><defs>
+<linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b4c4" stop-opacity=".55"/><stop offset=".5" stop-color="#9c86c9" stop-opacity=".35"/><stop offset="1" stop-color="#d9718c" stop-opacity=".15"/></linearGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<ellipse cx="200" cy="545" rx="90" ry="10" fill="#d9718c" opacity=".25" filter="url(#glow)"/>
+<path class="fig" opacity=".7" d="M172 58C166 18 234 18 228 58C234 92 240 122 232 142H168C160 122 166 92 172 58Z"/>
+<ellipse class="fig" cx="200" cy="62" rx="25" ry="31"/>
+<path class="fig" d="M192 92V108C170 112 152 116 146 128C140 150 136 190 132 230C128 260 124 290 122 310L132 312C138 290 144 262 150 236L156 200C160 220 170 240 172 250C166 268 158 285 160 310C162 360 170 420 176 470C178 500 176 525 172 540H194C196 500 196 440 198 380H202C204 440 204 500 206 540H228C224 525 222 500 224 470C230 420 238 360 240 310C242 285 234 268 228 250C230 240 240 220 244 200L250 236C256 262 262 290 268 312L278 310C276 290 272 260 268 230C264 190 260 150 254 128C248 116 230 112 208 108V92Z"/>
+<g stroke="#f0c4d0" stroke-width=".8" fill="none" opacity=".45"><path d="M168 122Q184 116 198 124M202 124Q216 116 232 122M176 168Q186 184 198 176M202 176Q214 184 224 168M200 128V240M168 262Q200 280 232 262M186 440Q190 446 194 440M206 440Q210 446 214 440"/><circle cx="200" cy="236" r="1.5"/></g><g stroke="#f0c4d0" stroke-width="1" fill="none" opacity=".6" id="lines"></g><g id="nodes"></g>
+<rect class="scan" x="110" y="0" width="180" height="2" fill="#7fae9a" opacity=".6" filter="url(#glow)"/></svg>
+<div id="cos"></div>
+<div id="welcome"><div><h2 style="font-size:28px;margin-bottom:8px">Welcome to PhaseFit</h2><p class="dim" style="margin-bottom:18px">Train in sync with your cycle, not against it.</p>
+<button class="on" onclick="demo(this)">Try demo data</button> <button onclick="post('/api/start').then(load)">Start with my own data</button> <button id="strava" onclick="location='/auth/strava/login'">Connect Strava</button></div></div>
+</div>
+<div id="detail" class="dim">Tap a glowing point to see that system's vitals.</div>
+<div class="dock"><button class="ic" onclick="tab('ov')">⌂</button><button class="ic" onclick="tab('log')">≡</button><button class="ic plus" onclick="tab('log')">+</button><button class="ic" onclick="tab('ins')">✦</button><button class="ic" onclick="tab('set')">⚙</button></div>
+</section>
+<!-- RIGHT -->
+<section class="col"><h3>Wellness Overview</h3>
+<div class="tabs"><button data-t="ov" class="on">Overview</button><button data-t="log">Log</button><button data-t="ins">Insights</button><button data-t="set">Settings</button></div>
+<div class="pane on" id="ov">
+ <div class="box score"><svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" stroke="rgba(70,40,50,.07)" stroke-width="10" fill="none"/><circle id="sc" cx="55" cy="55" r="46" stroke="url(#sg)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90 55 55)" style="transition:1s"/><defs><linearGradient id="sg"><stop offset="0" stop-color="#d9718c"/><stop offset="1" stop-color="#9c86c9"/></linearGradient></defs><text x="55" y="60" text-anchor="middle" fill="#2b1d24" font-size="30" font-family="Fraunces,serif" id="scn">–</text><text x="55" y="78" text-anchor="middle" fill="#b5a8ad" font-size="11">/100</text></svg>
+ <div><div class="dim">Today's score</div><h2 id="scl">–</h2><div class="dim" id="sct" style="font-size:12px"></div></div></div>
+ <div class="m" id="mets"></div>
+ <h3 style="font-size:16px;margin-top:18px">Score by Category</h3><div id="cats"></div>
+</div>
+<div class="pane" id="log">
+ <div class="box"><b>Daily check-in</b>
+ <label>Energy <span id="ev">3</span>/5</label><input type="range" min="1" max="5" value="3" id="energy">
+ <label>Mood <span id="mv">3</span>/5</label><input type="range" min="1" max="5" value="3" id="mood">
+ <label>Soreness <span id="sv">2</span>/5</label><input type="range" min="1" max="5" value="2" id="sore">
+ <label>Sleep <span id="slv">7</span>h</label><input type="range" min="0" max="12" step=".5" value="7" id="sleep">
+ <label>Symptoms</label><div class="chips" id="sym" style="margin:0 0 14px"></div><button class="on" onclick="saveChk()">Save check-in</button></div>
+ <div class="box"><b>Period started</b><label>Date</label><input type="date" id="pday"><br><br><button class="on" onclick="post('/api/period',{day:pday.value}).then(()=>{toast('Period logged');load()})">Log period</button><p class="dim" id="periods" style="margin-top:12px"></p></div>
+ <div class="box"><b>Log a workout</b><label>Type</label><select id="wsp"></select>
+ <label>Name (optional)</label><input id="wname" placeholder="Morning run"><div style="display:flex;gap:8px"><div style="flex:1"><label>Minutes</label><input type="number" id="wmin" value="30"></div><div style="flex:1"><label>Avg HR (optional)</label><input type="number" id="whr"></div></div>
+ <label>Date</label><input type="date" id="wday"><br><br><button class="on" onclick="saveW()">Save workout</button></div>
+ <div class="box"><b>Recent sessions</b><div id="recent"></div></div>
+</div>
+<div class="pane" id="ins"><div class="box"><b>Your patterns</b><ul id="insights"></ul><ul id="notes" style="color:var(--peach)"></ul></div>
+ <div class="box"><b>By phase</b><div id="phases"></div></div><div class="box"><b>Weekly volume</b><svg id="weeks" viewBox="0 0 340 130" width="100%"></svg></div></div>
+<div class="pane" id="set"><div class="box"><label>Max heart rate</label><input type="number" id="maxhr"><label>Period length (days bleeding, 2–10)</label><input type="number" id="plen" min="2" max="10"><label>Cycle length (first day of one period to the next, 21–40)</label><input type="number" id="clen" min="21" max="40"><br><br>
+ <button class="on" onclick="saveS()">Save</button></div>
+ <div class="box"><b>Data</b><p class="dim" id="sync" style="margin:8px 0 12px"></p><button id="syncBtn" onclick="doSync()">↻ Sync Strava</button> <button onclick="confirm('Erase all data?')&&post('/api/reset').then(load)">Reset all</button></div></div>
+</section></div><div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id),PC={menstrual:'#d0637c',follicular:'#9c86c9',ovulatory:'#e8a27c',luteal:'#7fae9a'};let D,P;
+const post=(u,b={})=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const toast=m=>{$('toast').textContent=m;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,2200)};
+P={goals:['Strength']};const saveP=()=>{post('/api/profile',P);prof()};
+function prof(){const n=P.name||'Your name';$('pname').textContent=$('iName').textContent=n;$('av').textContent=P.name?n[0].toUpperCase():'✿';
+ const age=P.dob?Math.floor((Date.now()-new Date(P.dob))/31557600000):null;$('iDob').textContent=P.dob||'Add birthday';$('psub').textContent=[age&&age+' years',P.goals.join(' · ')].filter(Boolean).join('  •  ');
+ $('goals').innerHTML=['Strength','Running','Yoga','Pilates','Cycling','Recovery','Nutrition'].map(g=>`<button class="${P.goals.includes(g)?'on':''}" onclick="P.goals=P.goals.includes('${g}')?P.goals.filter(x=>x!='${g}'):[...P.goals,'${g}'];saveP()">${g}</button>`).join('')}
+function editP(f){if(f!='dob'){const v=prompt('Your name',P.name||'');if(v!==null)P.name=v.trim()}if(f!='name'){const v=prompt('Birthday (YYYY-MM-DD)',P.dob||'');if(v!==null&&(!v||!isNaN(new Date(v))))P.dob=v}saveP()}
+function tab(t){document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t))}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+const doSync=()=>post('/api/sync').then(r=>{toast(r.error||`Synced ${r.synced} activities`);load()});
+setInterval(()=>$('clock').textContent=new Date().toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}),1000);
+[['energy','ev'],['mood','mv'],['sore','sv'],['sleep','slv']].forEach(([i,o])=>$(i).oninput=()=>$(o).textContent=$(i).value);
+$('sym').innerHTML=['cramps','bloating','headache','fatigue','low mood','tender'].map(s=>`<button onclick="this.classList.toggle('on')">${s}</button>`).join('');
+$('pday').value=new Date().toISOString().slice(0,10);
+function saveChk(){post('/api/checkin',{energy:energy.value,mood:mood.value,sore:sore.value,sleep:sleep.value,sym:[...document.querySelectorAll('#sym .on')].map(b=>b.textContent)}).then(()=>{toast('Check-in saved');load();tab('ov')})}
+const spark=(a,c)=>{a=a.filter(v=>v!=null);if(a.length<2)return'';const mx=Math.max(...a),mn=Math.min(...a);return`<svg viewBox="0 0 100 26" width="100%" height="26"><polyline fill="none" stroke="${c}" stroke-width="2" points="${a.map((v,i)=>`${i/(a.length-1)*100},${24-(v-mn)/(mx-mn||1)*22}`).join(' ')}"/></svg>`};
+const st=(v,good,ok)=>v==null?['#b5a8ad','No data']:v>=good?['#7fae9a','Great']:v>=ok?['#e8a27c','Okay']:['#d0637c','Low'];
+// [key,icon,title,node x,y, side, top%]
+const ORG=[['mind','◎','Mind',200,48,'L',4],['sleep','☾','Sleep',212,66,'R',9],['heart','♡','Heart',212,160,'R',26],['gut','○','Gut',192,215,'L',34],['cycle','◐','Cycle',200,272,'R',46],['muscle','✧','Muscles',184,400,'L',68]];
+function body(){const c=D.today?.checkin||{},sy=JSON.parse(c.sym||'[]'),a=D.today?.acwr||{},ph=D.today?.phase,h=s=>sy.includes(s);
+ const S={mind:[...st(c.mood,4,3),`Mood ${c.mood??'–'}/5${h('low mood')?' · low mood flagged':''}${h('headache')?' · headache':''}`],
+ sleep:[...st(c.sleep,7.5,6),`Slept ${c.sleep??'–'}h${h('fatigue')?' · fatigue flagged':''}`],
+ heart:[a.ratio==null?'#b5a8ad':a.ratio>1.3?'#d0637c':a.ratio<.8?'#e8a27c':'#7fae9a',a.ratio==null?'Building':a.ratio>1.3?'Spiking':a.ratio<.8?'Detraining':'Balanced',`Load ratio ${a.ratio??'–'} · ${a.status||''}`],
+ gut:[h('bloating')?'#e8a27c':'#7fae9a',h('bloating')?'Bloated':'Calm',h('bloating')?'Bloating flagged. Gentle movement and hydration help.':'No digestive symptoms today'],
+ cycle:[PC[ph?.phase]||'#b5a8ad',ph?ph.phase[0].toUpperCase()+ph.phase.slice(1):'No data',ph?`Day ${ph.day} of ${ph.length}${ph.predicted?' (predicted)':''}${h('cramps')?' · cramps flagged':''}`:'Log a period to start tracking'],
+ muscle:[...(c.sore==null?st(null):st(6-c.sore,4,3)),`Soreness ${c.sore??'–'}/5 · 7-day load ${a.acute??'–'}`]};
+ $('lines').innerHTML=ORG.map(o=>{const x=o[5]=='L'?108:292,y=o[6]/100*560+22;return`<polyline points="${o[3]},${o[4]} ${(o[3]+x)/2},${y} ${x},${y}"/>`}).join('');
+ $('nodes').innerHTML=ORG.map(o=>`<circle class="halo" cx="${o[3]}" cy="${o[4]}" r="6" style="stroke:${S[o[0]][0]}"/><circle class="node" cx="${o[3]}" cy="${o[4]}" r="5" onclick="pick('${o[0]}')" style="filter:drop-shadow(0 0 6px ${S[o[0]][0]})"/>`).join('');
+ $('cos').innerHTML=ORG.map(o=>`<div class="co" data-k="${o[0]}" onclick="pick('${o[0]}')" style="${o[5]=='L'?'left:0':'right:0'};top:${o[6]}%"><i>${o[1]}</i><div><b>${o[2]}</b><span><span class="dot" style="background:${S[o[0]][0]}"></span>${S[o[0]][1]}</span></div></div>`).join('');
+ window.pick=k=>{document.querySelectorAll('.co').forEach(e=>e.classList.toggle('sel',e.dataset.k==k));const o=ORG.find(x=>x[0]==k);$('detail').innerHTML=`<b style="color:#fff">${o[1]} ${o[2]}</b> · ${S[k][2]}`}}
+function overview(){const c=D.today?.checkin,a=D.today?.acwr||{},ph=D.today?.phase,S=D.series;
+ const bal=a.ratio==null?null:Math.max(0,100-Math.abs(a.ratio-1.05)*150),cats=[['Energy','',c&&c.energy*20,'#d9718c'],['Mood','',c&&c.mood*20,'#9c86c9'],['Sleep','',c&&Math.min(100,c.sleep/8*100),'#7f9fd1'],['Recovery','',c&&(6-c.sore)*20,'#7fae9a'],['Training balance','',bal,'#e8a27c'],['Cycle tracking','',Math.min(100,D.periods.length/3*100),'#d0637c']];
+ const v=cats.map(x=>x[2]).filter(x=>x!=null),sc=c?Math.round(v.reduce((s,x)=>s+x,0)/v.length):null;
+ $('sc').style.strokeDashoffset=289-(sc||0)/100*289;$('scn').textContent=sc??'–';$('scl').textContent=sc==null?'Check in':sc>=80?'Thriving':sc>=60?'Balanced':'Be gentle';
+ $('sct').textContent=sc==null?'Log today\'s check-in to get your score.':(D.today.tips[0]||'');
+ const M=[['','Cycle day',ph?`${ph.day}/${ph.length}`:'–',ph?.phase||'untracked',''],['','Energy',c?c.energy+'/5':'–',c?st(c.energy,4,3)[1]:'no check-in',spark(S.map(x=>x.energy),'#d9718c')],
+  ['','Training load',a.acute??'–','last 7 days',spark(S.slice(-28).map(x=>x.load),'#9c86c9')],['','Load ratio',a.ratio??'–',a.status?.split(' ')[0]||'',spark(S.slice(-14).map(x=>x.load),'#7fae9a')]];
+ $('mets').innerHTML=M.map(m=>`<div class="box"><span class="dim">${m[1]}</span><b>${m[2]}</b><span class="pill">${m[3]}</span>${m[4]}</div>`).join('');
+ $('cats').innerHTML=cats.map(x=>`<div class="cat"><span class="dot" style="background:${x[3]};width:9px;height:9px"></span><div>${x[0]}<div class="bar"><i style="width:${x[2]||0}%;background:${x[3]}"></i></div></div><b>${x[2]==null?'–':Math.round(x[2])}</b></div>`).join('')}
+async function load(){D=await fetch('/api/dashboard').then(r=>r.json());P={goals:['Strength'],...D.profile};prof();$('strava').style.display=$('syncBtn').style.display=D.strava_ready?'':'none';maxhr.value=D.max_hr;clen.value=D.cycle_len;plen.value=D.period_len;
+ $('iCyc').textContent=`${D.cycle_len}-day cycle · ${D.period_len}-day period`;$('iHr').textContent=D.max_hr+' bpm';$('iSrc').textContent=D.mode=='strava'?'Strava':D.mode=='demo'?'Demo data':D.mode=='manual'?'Manual logging':'Not set up';
+ $('welcome').style.display=D.mode?'none':'grid';if(!D.mode)return;
+ body();overview();pick('cycle');
+ $('recent').innerHTML=D.recent.map(a=>`<div class="act"><span>${a.day.slice(5)} · ${a.name}</span><b style="color:var(--rose)">${a.load}</b></div>`).join('')||'<p class="dim">No sessions yet.</p>';
+ $('insights').innerHTML=D.insights.map(x=>`<li>${x}</li>`).join('');$('notes').innerHTML=D.notes.map(x=>`<li>${x}</li>`).join('');
+ const mL=Math.max(1,...D.phases.map(p=>p.avg_load||0));$('phases').innerHTML=D.phases.map(p=>`<div class="cat"><div><span style="color:${PC[p.phase]}">${p.phase}</span> <span class="dim" style="float:right">load ${p.avg_load??'–'} · energy ${p.avg_energy??'–'}</span><div class="bar"><i style="width:${(p.avg_load||0)/mL*100}%;background:${PC[p.phase]}"></i></div></div></div>`).join('');
+ const W=D.weeks,wm=Math.max(1,...W.map(x=>x.load)),w=340/Math.max(W.length,1);$('weeks').innerHTML=W.map((x,i)=>`<rect x="${i*w+3}" y="${112-x.load/wm*100}" width="${w-6}" height="${x.load/wm*100}" rx="4" fill="#d9718c" opacity="${.3+i/W.length*.7}"><title>${x.week}: ${x.load}</title></rect><text x="${i*w+w/2}" y="126" fill="#b5a8ad" font-size="8" text-anchor="middle">${x.week.slice(5)}</text>`).join('');
+ $('periods').innerHTML=D.periods.slice().reverse().map(p=>p).join('<br>');
+ $('sync').textContent=D.mode=='strava'?`Connected as ${D.athlete?.firstname||'athlete'} · last sync ${D.last_sync?new Date(D.last_sync*1000).toLocaleString():'never'}`:D.mode=='demo'?'Demo mode. Reset all to start with your own data.':'Logging manually. Apple Watch workouts can arrive automatically via an iPhone Shortcut (see README).'}
+const opts='Run Ride Walk Hike Swim WeightTraining Yoga Pilates Workout'.split(' ');$('wsp').innerHTML=opts.map(o=>`<option>${o}</option>`).join('');$('wday').value=$('pday').value;
+function saveS(){const c=+clen.value,p=+plen.value,h=+maxhr.value;if(!(p>=2&&p<=10))return toast('Period length must be 2–10 days');if(!(c>=21&&c<=40))return toast('Cycle length must be 21–40 days');if(!(h>=140&&h<=220))return toast('Max heart rate must be 140–220');
+ post('/api/settings',{max_hr:h,cycle_len:c,period_len:p}).then(()=>{toast('Saved');load()})}
+function demo(b){b.disabled=true;b.textContent='Loading demo…';post('/api/demo').then(r=>{r.error?toast(r.error):load()}).catch(()=>toast('Something went wrong. Try again.')).finally(()=>{b.disabled=false;b.textContent='Try demo data'})}
+function saveW(){if(!(wmin.value>0))return toast('Add minutes');post('/api/activity',{sport:wsp.value,name:wname.value,mins:wmin.value,hr:whr.value,day:wday.value}).then(()=>{toast('Workout saved');wname.value='';load()})}
+document.querySelectorAll('.qa>div').forEach(d=>d.querySelector('button').setAttribute('aria-label',d.textContent.trim()));
+document.querySelectorAll('.row').forEach(r=>r.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-label',(i?'Edit ':'')+r.querySelector('small').textContent)));
+document.querySelectorAll('.dock button').forEach((b,i)=>b.setAttribute('aria-label',['Overview','Log','Add check-in','Insights','Settings'][i]));
+document.querySelector('h3 .ic').setAttribute('aria-label','Edit profile');
+load();
+</script></body></html>
